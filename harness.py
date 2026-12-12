@@ -42,8 +42,21 @@ import tempfile
 from typing import Any
 
 import taskbridge
+import judge as judge_mod
+import requirement_verification
+import verification
 
 HERE = pathlib.Path(__file__).resolve().parent
+# Structural deliverable checks after Pi finishes (verification.py). They only
+# write to the trial log. Set PLE_VERIFY=0 to switch them off for an A/B run.
+VERIFY = os.environ.get("PLE_VERIFY", "1") != "0"
+# V2: do the deliverables carry evidence for each requested requirement
+# (requirement_verification.py). Also log-only. PLE_VERIFY_REQS=0 switches it
+# off; PLE_VERIFY_LLM=1 adds a bounded model judge; PLE_VERIFY_DETAIL=1 puts
+# requirement text and excerpts in the trial log (off: task content stays out).
+VERIFY_REQS = os.environ.get("PLE_VERIFY_REQS", "1") != "0"
+VERIFY_LLM = os.environ.get("PLE_VERIFY_LLM", "0") == "1"
+VERIFY_DETAIL = os.environ.get("PLE_VERIFY_DETAIL", "0") == "1"
 # npm ci, from package-lock.json
 PI = shutil.which("pi") or str(HERE / "node_modules" / ".bin" / "pi")
 # pi's --thinking level: off, minimal, low, medium, high, xhigh or max
@@ -252,6 +265,33 @@ class Run:
       await self.on_event(event)
 
 
+def make_requirement_verifier(
+    session: taskbridge.Session, verifier: verification.DeliverableVerifier | None
+) -> requirement_verification.RequirementVerifier | None:
+  """Returns the V2 requirement verifier, or `None` if off or unusable."""
+  if not VERIFY_REQS or verifier is None:
+    return None
+  try:
+    judge = judge_mod.AnthropicJudge.from_env() if VERIFY_LLM else None
+    return requirement_verification.RequirementVerifier(
+        session, verifier, judge, detail=VERIFY_DETAIL
+    )
+  except Exception:  # pylint: disable=broad-exception-caught
+    return None
+
+
+def make_verifier(
+    session: taskbridge.Session,
+) -> verification.DeliverableVerifier | None:
+  """Returns this task's deliverable verifier, or `None` if off or unusable."""
+  if not VERIFY:
+    return None
+  try:
+    return verification.DeliverableVerifier(session)
+  except Exception:  # pylint: disable=broad-exception-caught
+    return None
+
+
 async def solve(session: taskbridge.Session) -> str:
   """Runs Pi on a single task and returns the final response.
 
@@ -314,6 +354,9 @@ async def solve(session: taskbridge.Session) -> str:
           note(session),
       ]
       run = Run(session, model)
+      verifier = make_verifier(session)
+      if verifier:
+        await verifier.snapshot()  # which named files exist before Pi runs
       done = await taskbridge.run_process(
           argv,
           session,
@@ -329,4 +372,10 @@ async def solve(session: taskbridge.Session) -> str:
         f"pi exited with {done.code} before the model answered:"
         f" {done.stderr[-2000:]}"
     )
+  if verifier:
+    # Logs a structured result; never raises and never alters the final message.
+    v1_result = await verifier.run(session.final_message)
+    v2 = make_requirement_verifier(session, verifier)
+    if v2:
+      await v2.run(session.final_message, v1_result)  # never raises
   return session.final_message or "(pi stopped without a final message)"

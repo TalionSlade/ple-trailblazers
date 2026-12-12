@@ -25,6 +25,10 @@ Costs are at list prices. A full dev pass of this harness is roughly 29 Ã— $13 â
 | `harness.py` | Per-task Pi setup and the run loop. Prompt (`NOTE`), reasoning level (`THINKING`), retry settings, and fallback limits for models Pi doesn't know (`UNKNOWN_MODEL`) |
 | `task-tools.ts` | Points Pi's `read`, `write`, `edit` and `bash` at the task container |
 | `taskbridge.py` | The competition protocol and the local relay to the task container |
+| `verification.py`, `deliverable_formats.py` | Structural deliverable checks run after Pi and before `done`. They only write to the trial log. `PLE_VERIFY=0` switches them off for A/B runs |
+| `requirements.py`, `evidence.py`, `evaluator.py`, `judge.py`, `report.py`, `requirement_verification.py` | V2: extract requirements from the instruction, find evidence in the deliverables V1 read, grade each `satisfied`/`missing`/`inconclusive`/`not_applicable`. Log only. `PLE_VERIFY_REQS=0` switches it off; `PLE_VERIFY_LLM=1` adds a bounded model judge. Completeness is not engineering correctness. See `docs/verification-v2-evaluation.md` |
+| `verification_metrics.py` | Offline metrics for V2 against hand-made labels |
+| `unit_tests/` | Stdlib `unittest` tests for the above. Run `python -m unittest discover -s unit_tests -t .` from the repo root; the lifecycle tests need `websockets` |
 | `package.json`, `package-lock.json` | Pi 1.1.0 and its dependencies, pinned |
 | `AGENTS.md` | The organizers' build-and-check guide for coding agents (from ple-bench.com/agents.md) |
 | `artifacts/` | Not here yet. Written only by `eval/run.py`, never by hand |
