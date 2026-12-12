@@ -5,15 +5,15 @@ import json
 import unittest
 import zlib
 
-import evaluator as evl
-import evidence as ev
-import judge as jdg
-import report as rpt
-import requirement_verification as rv
-import requirements as rq
-import verification as v
-from unit_tests import fakes
-from unit_tests.test_verification import AsyncCase
+from ple.verification.v2 import evaluator as evl
+from ple.verification.v2 import evidence as ev
+from ple.verification.v2 import judge as jdg
+from ple.verification.v2 import report as rpt
+from ple.verification.v2 import verifier as rv
+from ple.verification.v2 import requirements as rq
+from ple.verification.v1 import verifier as v
+from tests.fixtures import fakes
+from tests.unit.test_verification import AsyncCase
 
 
 def ex(text, wd="/app"):

@@ -12,9 +12,9 @@ import tracemalloc
 import unittest
 import zipfile
 
-import deliverable_formats as formats
-import verification as v
-from unit_tests import fakes
+from ple.verification.v1 import formats
+from ple.verification.v1 import verifier as v
+from tests.fixtures import fakes
 
 
 def codes(check):

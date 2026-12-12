@@ -8,14 +8,14 @@ All labels are made by a person from the **task instruction and the agent's own 
 
 | Metric | Definition | Function |
 |---|---|---|
-| Extraction precision / recall | Extracted requirement descriptions vs. a hand-written list of requirements (greedy 1:1, stemmed-word Jaccard >= 0.5) | `verification_metrics.extraction_pr` |
+| Extraction precision / recall | Extracted requirement descriptions vs. a hand-written list of requirements (greedy 1:1, stemmed-word Jaccard >= 0.5) | `evaluation.metrics.extraction_pr` |
 | False-satisfied rate | Gold `missing`, predicted `satisfied` (over gold missing). The costly error: V2 would reassure when it should not | `status_metrics` |
 | False-missing rate | Gold `satisfied`, predicted `missing` (over gold satisfied) | `status_metrics` |
 | Inconclusive rate | Share of predictions that abstain. Report it next to accuracy, since abstaining is the safe way to look accurate | `status_metrics` |
 | Decided accuracy | Correct among non-inconclusive predictions | `status_metrics` |
 | Evidence-mapping accuracy | For `satisfied`, whether the top evidence locator is one the labeller accepts | `evidence_accuracy` |
 | Latency | `timing` in `verification-v2-result` (`extract_sec`, `evidence_sec`, `judge_sec`, `total_sec`) | trial log |
-| Token / API cost | `judge` record in the report, and the `usage` frames; price with `verification_metrics.cost` | trial log |
+| Token / API cost | `judge` record in the report, and the `usage` frames; price with `evaluation.metrics.cost` | trial log |
 
 Gold statuses are only `satisfied`, `missing`, `not_applicable`. The labeller judges "was it addressed", never "is it correct", matching what V2 claims.
 

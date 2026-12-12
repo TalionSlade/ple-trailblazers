@@ -34,8 +34,8 @@ from __future__ import annotations
 import dataclasses
 from typing import Any
 
-import evidence as ev
-import requirements as rq
+from ple.verification.v2 import evidence as ev
+from ple.verification.v2 import requirements as rq
 
 SATISFIED, MISSING, INCONCLUSIVE, NOT_APPLICABLE = (
     "satisfied", "missing", "inconclusive", "not_applicable")

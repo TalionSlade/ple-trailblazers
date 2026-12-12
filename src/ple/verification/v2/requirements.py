@@ -33,7 +33,7 @@ import posixpath
 import re
 from typing import Any
 
-import verification
+from ple.verification.v1 import verifier as verification
 
 SCHEMA_VERSION = 1
 MAX_REQUIREMENTS = 200

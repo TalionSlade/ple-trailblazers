@@ -46,8 +46,8 @@ import shlex
 import time
 from typing import Any
 
-import deliverable_formats as formats
-from deliverable_formats import ERROR, INFO, UNCHECKED_CODES, WARNING, Issue
+from ple.verification.v1 import formats
+from ple.verification.v1.formats import ERROR, INFO, UNCHECKED_CODES, WARNING, Issue
 
 VERIFY_TIMEOUT_SEC = 30.0  # budget for the post-run checks
 SNAPSHOT_TIMEOUT_SEC = 10.0  # budget for the pre-run snapshot

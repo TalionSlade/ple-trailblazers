@@ -1,6 +1,6 @@
 import unittest
 
-import verification_metrics as m
+from evaluation import metrics as m
 
 
 class MetricsTest(unittest.TestCase):

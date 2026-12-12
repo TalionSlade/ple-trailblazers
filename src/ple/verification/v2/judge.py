@@ -34,8 +34,8 @@ import re
 import urllib.request
 from typing import Any, Protocol
 
-import evaluator as evl
-import requirements as rq
+from ple.verification.v2 import evaluator as evl
+from ple.verification.v2 import requirements as rq
 
 PROMPT_VERSION = "v2.1"
 MAX_ITEMS_PER_CALL = 8

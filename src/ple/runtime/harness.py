@@ -41,12 +41,13 @@ import subprocess
 import tempfile
 from typing import Any
 
-import taskbridge
-import judge as judge_mod
-import requirement_verification
-import verification
+from ple import paths
+from ple.runtime import taskbridge
+from ple.verification.v2 import judge as judge_mod
+from ple.verification.v2 import verifier as requirement_verification
+from ple.verification.v1 import verifier as verification
 
-HERE = pathlib.Path(__file__).resolve().parent
+HERE = paths.REPO_ROOT  # the repository root: node_modules/ and task-tools.ts live here
 # Structural deliverable checks after Pi finishes (verification.py). They only
 # write to the trial log. Set PLE_VERIFY=0 to switch them off for an A/B run.
 VERIFY = os.environ.get("PLE_VERIFY", "1") != "0"

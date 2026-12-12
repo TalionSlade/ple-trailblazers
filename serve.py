@@ -14,8 +14,15 @@
 
 """Entrypoint that serves `harness.solve` over the serve protocol on `$PORT`."""
 
-import harness
-import taskbridge
+import os
+import sys
+
+# The official command is `python <src>/serve.py`. The package lives in `<src>/src/ple`,
+# so its directory goes on the path here, relative to this file, not the working directory.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
+
+from ple.runtime import harness  # pylint: disable=wrong-import-position
+from ple.runtime import taskbridge  # pylint: disable=wrong-import-position
 
 if __name__ == "__main__":
   taskbridge.run(harness.solve)

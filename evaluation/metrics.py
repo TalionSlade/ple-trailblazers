@@ -1,4 +1,4 @@
-"""Offline metrics for judging V2 against hand-made labels (see docs/verification-v2-evaluation.md).
+"""Offline metrics for judging V2 against hand-made labels (see docs/evaluation/verification-v2-evaluation.md).
 
 Pure functions; no I/O. Labels must be written by a person from instruction text
 and deliverables they are allowed to read. Never from graders, reference files or
@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-import requirements as rq
+from ple.verification.v2 import requirements as rq
 
 
 def _norm(text: str) -> frozenset[str]:
@@ -76,3 +76,40 @@ def evidence_accuracy(pairs: list[tuple[str | None, set[str]]]) -> float | None:
 def cost(input_tokens: int, output_tokens: int, in_per_mtok: float, out_per_mtok: float) -> float:
   """Dollar cost of the judge calls, at prices the caller supplies."""
   return input_tokens / 1e6 * in_per_mtok + output_tokens / 1e6 * out_per_mtok
+
+
+DEFAULT_MATCH_THRESHOLD = 0.4  # fixed before any labelled run; never tune it on results
+
+
+def match_requirements(
+    predicted: list[dict[str, Any]], gold: list[dict[str, Any]], threshold: float = DEFAULT_MATCH_THRESHOLD
+) -> list[tuple[int, int, float]]:
+  """One-to-one matching of predicted to gold requirements, best score first.
+
+  Each item is a dict with `text` and optionally `path` (a deliverable path).
+  Two deliverable requirements match on equal path (basename or full path);
+  everything else matches on `overlap(text) >= threshold`.
+
+  Returns:
+    `(predicted index, gold index, score)` triples.
+  """
+  scored = []
+  for i, p in enumerate(predicted):
+    for j, g in enumerate(gold):
+      pp, gp = p.get("path"), g.get("path")
+      if pp or gp:
+        score = 1.0 if pp and gp and (pp == gp or pp.rsplit("/", 1)[-1] == gp.rsplit("/", 1)[-1]) else 0.0
+      else:
+        score = overlap(p.get("text", ""), g.get("text", ""))
+      if score >= threshold and score > 0:
+        scored.append((score, i, j))
+  scored.sort(key=lambda t: (-t[0], t[1], t[2]))
+  used_p: set[int] = set()
+  used_g: set[int] = set()
+  out = []
+  for score, i, j in scored:
+    if i not in used_p and j not in used_g:
+      used_p.add(i)
+      used_g.add(j)
+      out.append((i, j, score))
+  return sorted(out)

@@ -16,14 +16,14 @@ import unittest
 from unittest import mock
 
 try:
-  import harness
-  import taskbridge
+  from ple.runtime import harness
+  from ple.runtime import taskbridge
 except ImportError as exc:  # websockets is not installed
   harness = taskbridge = None
   IMPORT_ERROR = exc
 
-import verification
-from unit_tests import fakes
+from ple.verification.v1 import verifier as verification
+from tests.fixtures import fakes
 
 FAKE_PI = """#!{python}
 import json, os, sys
@@ -212,7 +212,7 @@ class LifecycleTest(unittest.IsolatedAsyncioTestCase):
 
   async def test_v2_internal_error_does_not_change_the_task(self):
     ev = self.evaluator(f"Write {self.wd}/r.csv", {"r.csv": b"a\n1\n"})
-    with mock.patch("requirements.extract_requirements", side_effect=RuntimeError("bug")):
+    with mock.patch("ple.verification.v2.requirements.extract_requirements", side_effect=RuntimeError("bug")):
       await self.run_task(ev)
     self.assertIn("v2 error", self.v2_logs(ev)[0])
     self.assertEqual(self.done_frames(ev)[0]["final_message"], REPLY)
@@ -220,7 +220,7 @@ class LifecycleTest(unittest.IsolatedAsyncioTestCase):
 
   async def test_v2_constructor_failure_is_ignored(self):
     ev = self.evaluator(f"Write {self.wd}/r.csv", {"r.csv": b"a\n1\n"})
-    with mock.patch("requirement_verification.RequirementVerifier", side_effect=RuntimeError("bug")):
+    with mock.patch("ple.verification.v2.verifier.RequirementVerifier", side_effect=RuntimeError("bug")):
       await self.run_task(ev)
     self.assertEqual(self.v2_logs(ev), [])
     self.assertEqual(len(self.done_frames(ev)), 1)
@@ -240,7 +240,7 @@ class LifecycleTest(unittest.IsolatedAsyncioTestCase):
       await asyncio.sleep(30)
     asyncio.get_running_loop().call_later(
         1.0, ev.inbox.put_nowait, json.dumps({"type": "cancel", "reason": "timeout"}))
-    with mock.patch("requirement_verification.RequirementVerifier._work", slow):
+    with mock.patch("ple.verification.v2.verifier.RequirementVerifier._work", slow):
       start = time.monotonic()
       await self.run_task(ev)
     self.assertLess(time.monotonic() - start, 8)

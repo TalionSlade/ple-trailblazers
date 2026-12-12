@@ -1,0 +1,15 @@
+# Local development only: `pip install -e .` puts `ple` on the path. The competition build does
+# not use this file (submission.yaml installs requirements.txt and serve.py adds src/ itself).
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ple-trailblazers"
+version = "0.0.0"
+description = "Trailblazers entry for Physical-Engineering's Last Exam"
+requires-python = ">=3.12"
+dependencies = ["websockets==15.0.1"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

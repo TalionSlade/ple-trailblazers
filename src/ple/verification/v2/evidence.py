@@ -37,8 +37,8 @@ from typing import Any
 import xml.etree.ElementTree as ET
 import zipfile
 
-import deliverable_formats as formats
-import requirements as rq
+from ple.verification.v1 import formats
+from ple.verification.v2 import requirements as rq
 
 MAX_UNITS = 50_000  # text units kept per document
 MAX_UNIT_CHARS = 2000

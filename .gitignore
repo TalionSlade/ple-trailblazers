@@ -6,3 +6,7 @@ __pycache__/
 *.pyc
 runs/
 node_modules/
+
+# Evaluation data and outputs hold task content: never commit them.
+eval_data/
+eval_out/

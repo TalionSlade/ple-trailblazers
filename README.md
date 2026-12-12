@@ -18,17 +18,28 @@ Costs are at list prices. A full dev pass of this harness is roughly 29 Ã— $13 â
 
 ## Layout
 
+Run from the repo root. Tests and evaluation tools need `src/` on the path:
+
+```bash
+PYTHONPATH=src python -m unittest discover -s tests -t .
+PYTHONPATH=src python -m evaluation.dataset_check check
+PYTHONPATH=src python -m evaluation.v2_eval eval_data --split calibration
+python serve.py            # as the competition does: needs PORT, no PYTHONPATH
+```
+
 | File | Purpose |
 |---|---|
 | `submission.yaml` | Entry name, `model_api`, and the install and serve commands |
-| `serve.py` | WebSocket entrypoint, `taskbridge.run(harness.solve)` |
-| `harness.py` | Per-task Pi setup and the run loop. Prompt (`NOTE`), reasoning level (`THINKING`), retry settings, and fallback limits for models Pi doesn't know (`UNKNOWN_MODEL`) |
-| `task-tools.ts` | Points Pi's `read`, `write`, `edit` and `bash` at the task container |
-| `taskbridge.py` | The competition protocol and the local relay to the task container |
-| `verification.py`, `deliverable_formats.py` | Structural deliverable checks run after Pi and before `done`. They only write to the trial log. `PLE_VERIFY=0` switches them off for A/B runs |
-| `requirements.py`, `evidence.py`, `evaluator.py`, `judge.py`, `report.py`, `requirement_verification.py` | V2: extract requirements from the instruction, find evidence in the deliverables V1 read, grade each `satisfied`/`missing`/`inconclusive`/`not_applicable`. Log only. `PLE_VERIFY_REQS=0` switches it off; `PLE_VERIFY_LLM=1` adds a bounded model judge. Completeness is not engineering correctness. See `docs/verification-v2-evaluation.md` |
-| `verification_metrics.py` | Offline metrics for V2 against hand-made labels |
-| `unit_tests/` | Stdlib `unittest` tests for the above. Run `python -m unittest discover -s unit_tests -t .` from the repo root; the lifecycle tests need `websockets` |
+| `serve.py` | WebSocket entrypoint, `taskbridge.run(harness.solve)`. Adds `src/` to `sys.path` (relative to itself), then imports the `ple` package |
+| `src/ple/runtime/harness.py` | Per-task Pi setup and the run loop. Prompt (`NOTE`), reasoning level (`THINKING`), retry settings, and fallback limits for models Pi doesn't know (`UNKNOWN_MODEL`) |
+| `src/ple/runtime/taskbridge.py` | The competition protocol and the local relay to the task container (the kit's file, unchanged) |
+| `src/ple/paths.py` | Where `task-tools.ts` and `node_modules/.bin/pi` live, derived from the file's location, never the working directory |
+| `task-tools.ts` | Points Pi's `read`, `write`, `edit` and `bash` at the task container. Stays at the root |
+| `src/ple/verification/v1/` | `verifier.py`, `formats.py`: structural deliverable checks run after Pi and before `done`. They only write to the trial log. `PLE_VERIFY=0` switches them off for A/B runs |
+| `src/ple/verification/v2/` | `requirements.py`, `evidence.py`, `evaluator.py`, `judge.py`, `report.py`, `verifier.py`: extract requirements from the instruction, find evidence in the deliverables V1 read, grade each `satisfied`/`missing`/`inconclusive`/`not_applicable`. Log only. `PLE_VERIFY_REQS=0` switches it off; `PLE_VERIFY_LLM=1` adds a bounded model judge. Completeness is not engineering correctness |
+| `evaluation/` | Offline only, never imported by `src/ple`: `v2_eval.py` runner, `dataset_check.py`, `metrics.py`. Docs in `docs/evaluation/`. `eval_data/` and `eval_out/` stay local and gitignored |
+| `tests/` | Stdlib `unittest`: `unit/`, `integration/` (lifecycle, entrypoint, paths), `fixtures/`. See the commands below; the integration tests need `websockets` |
+| `docs/architecture/` | The restructuring plan and report |
 | `package.json`, `package-lock.json` | Pi 1.1.0 and its dependencies, pinned |
 | `AGENTS.md` | The organizers' build-and-check guide for coding agents (from ple-bench.com/agents.md) |
 | `artifacts/` | Not here yet. Written only by `eval/run.py`, never by hand |

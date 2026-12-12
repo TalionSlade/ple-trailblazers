@@ -17,9 +17,9 @@ import dataclasses
 import json
 from typing import Any
 
-import evaluator as evl
-import judge as jdg
-import requirements as rq
+from ple.verification.v2 import evaluator as evl
+from ple.verification.v2 import judge as jdg
+from ple.verification.v2 import requirements as rq
 
 SCHEMA_VERSION = 1
 LOG_LIMIT = 15_000

@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "task_id": "my-task-01",
+  "split": "calibration",
+  "workdir": "/app",
+  "instruction_sha256": "<sha256 of instruction.txt, byte for byte>",
+  "deliverables": {
+    "out/report.md": "<sha256 of deliverables/out/report.md>"
+  },
+  "unsupported_formats": [
+    "drawing.dwg"
+  ],
+  "independence": {
+    "annotated_by": "human",
+    "v2_output_seen": false,
+    "graders_or_references_used": false,
+    "annotator": "<initials>",
+    "date": "<YYYY-MM-DD>"
+  },
+  "requirements": [
+    {
+      "id": "H1",
+      "text": "Report contains a Design Basis section",
+      "category": "required_content",
+      "designation": "mandatory",
+      "polarity": "required",
+      "status": "satisfied",
+      "evidence": [
+        {
+          "path": "out/report.md",
+          "locator": "line 3"
+        }
+      ],
+      "ambiguous": false,
+      "notes": ""
+    },
+    {
+      "id": "H2",
+      "text": "Deliver the report",
+      "path": "out/report.md",
+      "category": "deliverable",
+      "designation": "mandatory",
+      "status": "satisfied",
+      "evidence": [
+        {
+          "path": "out/report.md"
+        }
+      ]
+    }
+  ],
+  "source_task_id": "<the dev task id, as listed by the dataset>",
+  "annotation_finalized": false
+}
